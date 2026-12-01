@@ -17,7 +17,7 @@ It combines a local LLM (via Ollama), tutor-style prompt engineering, and a RAG 
 - 📊 **Answer evaluator** — Type your own explanation and get tutor feedback
 - 🗑️ **Clear Chat** — Always visible in the left panel
 - 🌙 **Dark theme** — Forced dark mode on all machines via `.streamlit/config.toml`
-- 🔍 **RAG retrieval** — Embeds uploaded notes with sentence-transformers, stores in ChromaDB
+- 🔍 **RAG retrieval** — Chunks uploaded notes with overlap, vectorizes them with TF-IDF and retrieves the top-k chunks by cosine similarity
 
 ---
 
@@ -26,8 +26,7 @@ It combines a local LLM (via Ollama), tutor-style prompt engineering, and a RAG 
 - Python
 - Streamlit (UI)
 - Ollama (Local LLM — mistral, llama3.2:3b, llama3.2:1b, llama3.1:8b, gemma3:12b)
-- sentence-transformers (embeddings)
-- ChromaDB (vector store)
+- scikit-learn TF-IDF + cosine similarity (retrieval)
 - pypdf / python-docx (document loading)
 
 ---
@@ -35,7 +34,7 @@ It combines a local LLM (via Ollama), tutor-style prompt engineering, and a RAG 
 ## 🧠 How It Works
 
 1. User asks a question in Chat mode
-2. If notes are uploaded, relevant chunks are retrieved using semantic search
+2. If notes are uploaded, relevant chunks are retrieved using TF-IDF cosine similarity
 3. Retrieved context + question + system prompt are sent to Ollama
 4. The local LLM streams a tutor-style response token by token
 5. In Quiz mode — generates 2 MCQ questions directly
@@ -57,8 +56,8 @@ src/
   rag/
     loader.py                 ← reads PDF/DOCX/TXT files
     chunker.py                ← splits text into chunks
-    embedder.py               ← encodes chunks with sentence-transformers
-    retriever.py              ← finds relevant chunks via ChromaDB
+    embedder.py               ← vectorizes chunks with TF-IDF
+    retriever.py              ← ranks chunks by cosine similarity (top-k)
   utils/
     config.py                 ← app config (Ollama URL, default model)
 answer_evaluator.py           ← evaluates user's typed answers
@@ -178,3 +177,14 @@ Then share your local IP (find it with `ipconfig` on Windows or `ifconfig` on Ma
 ## 💡 Project Goal
 
 To build an AI tutor that explains ML concepts clearly, adapts to student level, uses uploaded course material as grounding, and feels like a real teaching assistant.
+
+---
+
+## 👥 Contributors
+
+Team project, Wayne State University (April 2026).
+
+- **Sravani Bethelly** ([@sravanibet](https://github.com/sravanibet)) — rebuilt the PDF-grounded retrieval pipeline (document loading, chunking, TF-IDF retrieval), built the answer evaluator and quiz/hint grading, mode- and difficulty-specific prompts, Streamlit UI fixes, and the README
+- Rashmika Thayanithy
+- Mariah
+- Akshath Reddy
